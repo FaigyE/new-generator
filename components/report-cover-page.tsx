@@ -1,175 +1,52 @@
 "use client"
 
-import { useReportContext } from "@/lib/report-context"
-import EditableText from "@/components/editable-text"
-import ImageUploader from "@/components/image-uploader"
-import type { CustomerInfo } from "@/lib/types"
+import { useReport } from "@/lib/report-context"
 
-interface ReportCoverPageProps {
-  customerInfo: CustomerInfo
-  isEditable?: boolean
-}
+export default function ReportCoverPage() {
+  const { reportData, projectInfo } = useReport()
 
-export default function ReportCoverPage({ customerInfo, isEditable = true }: ReportCoverPageProps) {
-  const { reportTitle, setReportTitle, setCustomerInfo, setCoverImage, coverImage } = useReportContext()
-
-  const handleCustomerInfoChange = (field: keyof CustomerInfo, value: string) => {
-    if (isEditable) {
-      setCustomerInfo((prev) => {
-        const updated = { ...prev, [field]: value }
-        console.log(`Updated ${field} to "${value}"`, updated)
-        return updated
-      })
-    }
-  }
-
-  const handleCoverImageUpload = (imageDataUrl: string) => {
-    if (isEditable) {
-      setCoverImage(imageDataUrl || null)
-    }
+  if (!reportData) {
+    return null
   }
 
   return (
-    <div className="report-page min-h-[1056px] relative">
-      {/* Header with logo - made bigger and higher up */}
-      <div className="mb-8">
-        <img
-          src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot%202025-04-29%20115501-BD1uw5tVq9PtVYW6Z6FKM1i8in6GeV.png"
-          alt="GreenLight Logo"
-          className="h-24"
-          crossOrigin="anonymous"
-        />
-      </div>
+    <div className="min-h-screen flex flex-col justify-center items-center p-8 print:p-0">
+      <div className="text-center space-y-8">
+        <div>
+          <h1 className="text-4xl font-bold mb-4">Water Installation Report</h1>
+          <div className="w-24 h-1 bg-blue-600 mx-auto"></div>
+        </div>
 
-      {/* Cover page content */}
-      <div className="flex flex-col items-center justify-center h-[800px]">
-        <h1 className="text-3xl font-bold mb-8">
-          {isEditable ? (
-            <EditableText
-              value={reportTitle}
-              onChange={(value) => {
-                setReportTitle(value)
-              }}
-              className="text-3xl font-bold text-center"
-              placeholder="Report Title"
-            />
-          ) : (
-            reportTitle
-          )}
-        </h1>
+        <div className="space-y-4 text-lg">
+          <div>
+            <strong>Project:</strong> {projectInfo.projectName}
+          </div>
+          <div>
+            <strong>Client:</strong> {projectInfo.clientName}
+          </div>
+          <div>
+            <strong>Location:</strong> {projectInfo.location}
+          </div>
+          <div>
+            <strong>Date:</strong> {projectInfo.date}
+          </div>
+          <div>
+            <strong>Inspector:</strong> {projectInfo.inspector}
+          </div>
+        </div>
 
-        <p className="text-xl font-bold mb-8">
-          {isEditable ? (
-            <EditableText
-              value={`${customerInfo.address} ${customerInfo.city}, ${customerInfo.state} ${customerInfo.zip}`}
-              onChange={(value) => {
-                // This is a simplified approach - in a real app, you might want to parse the address
-                const parts = value.split(",")
-                if (parts.length >= 2) {
-                  const addressPart = parts[0].trim()
-                  const locationPart = parts[1].trim().split(" ")
-                  const zip = locationPart.pop() || ""
-                  const state = locationPart.pop() || ""
-                  const city = locationPart.join(" ")
-
-                  handleCustomerInfoChange("address", addressPart)
-                  handleCustomerInfoChange("city", city)
-                  handleCustomerInfoChange("state", state)
-                  handleCustomerInfoChange("zip", zip)
-                }
-              }}
-              placeholder="Address, City, State ZIP"
-            />
-          ) : (
-            `${customerInfo.address} ${customerInfo.city}, ${customerInfo.state} ${customerInfo.zip}`
-          )}
-        </p>
-
-        {/* Image upload section - positioned between address and ATTN */}
-        <div className="mb-12 w-full flex flex-col items-center">
-          
-
-          {coverImage && (
-            <div className="w-full flex justify-center">
-              <img
-                src={coverImage || "/placeholder.svg"}
-                alt="Cover"
-                className="object-contain border rounded"
-                style={{
-                  width: "85%",
-                  aspectRatio: "16/9",
-                  objectFit: "contain",
-                }}
-              />
+        <div className="mt-12 p-6 bg-gray-50 rounded-lg print:bg-white print:border">
+          <h2 className="text-xl font-semibold mb-4">Summary</h2>
+          <div className="grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <strong>Total Units:</strong> {reportData.summary.totalUnits}
             </div>
-          )}
-        </div>
-
-        <div className="text-center mb-16">
-          <p className="text-lg mb-4">ATTN:</p>
-          {isEditable ? (
-            <>
-              <p className="text-xl font-bold mb-1">
-                <EditableText
-                  value={customerInfo.customerName}
-                  onChange={(value) => handleCustomerInfoChange("customerName", value)}
-                  placeholder="Customer Name"
-                />
-              </p>
-              <p className="text-xl font-bold mb-1">
-                <EditableText
-                  value={customerInfo.propertyName}
-                  onChange={(value) => handleCustomerInfoChange("propertyName", value)}
-                  placeholder="Property Name"
-                />
-              </p>
-              <p className="text-xl font-bold mb-1">
-                <EditableText
-                  value={`${customerInfo.address} ${customerInfo.city}, ${customerInfo.state} ${customerInfo.zip}`}
-                  onChange={(value) => {
-                    // This is a simplified approach - in a real app, you might want to parse the address
-                    const parts = value.split(",")
-                    if (parts.length >= 2) {
-                      const addressPart = parts[0].trim()
-                      const locationPart = parts[1].trim().split(" ")
-                      const zip = locationPart.pop() || ""
-                      const state = locationPart.pop() || ""
-                      const city = locationPart.join(" ")
-
-                      handleCustomerInfoChange("address", addressPart)
-                      handleCustomerInfoChange("city", city)
-                      handleCustomerInfoChange("state", state)
-                      handleCustomerInfoChange("zip", zip)
-                    }
-                  }}
-                  placeholder="Address, City, State ZIP"
-                />
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="text-xl font-bold mb-1">{customerInfo.customerName}</p>
-              <p className="text-xl font-bold mb-1">{customerInfo.propertyName}</p>
-              <p className="text-xl font-bold mb-1">
-                {customerInfo.address} {customerInfo.city}, {customerInfo.state} {customerInfo.zip}
-              </p>
-            </>
-          )}
+            <div>
+              <strong>Total Installations:</strong> {reportData.summary.totalInstallations}
+            </div>
+          </div>
         </div>
       </div>
-
-      {/* Footer - full width */}
-      <div className="footer-container">
-        <img
-          src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot%202025-04-29%20115454-uWCS2yWrowegSqw9c2SIVcLdedTk82.png"
-          alt="GreenLight Footer"
-          className="w-full h-auto"
-          crossOrigin="anonymous"
-        />
-      </div>
-
-      {/* Page number */}
-      <div className="absolute top-4 right-4 text-sm">Page 1 of 21</div>
     </div>
   )
 }
